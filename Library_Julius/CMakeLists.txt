@@ -182,6 +182,9 @@ set(SOURCES
 # add this project as static library
 add_library(JULIUS STATIC ${SOURCES})
 
+# Julius uses pre-C23 "void (*func)()" declarations, which are errors under C23 (GCC 15 default)
+set_target_properties(JULIUS PROPERTIES C_STANDARD 17 C_EXTENSIONS ON)
+
 # private include dirs to build this project
 target_include_directories(JULIUS PRIVATE
     src/libjulius/include
