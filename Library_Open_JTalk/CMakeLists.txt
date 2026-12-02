@@ -158,3 +158,58 @@ target_link_libraries(OPEN_JTALK PUBLIC
     HTSENGINEAPI
     ${PORTAUDIO_LIBRARIES}
 )
+
+##############
+# Japanese dictionary (mecab-naist-jdic) for Open JTalk.
+# The dictionary is compiled at build time from the source bundled in
+# open_jtalk-1.10.tar.gz with mecab-dict-index built from the sources above,
+# and written to Release/AppData/Open_JTalk.
+
+set(OPEN_JTALK_ARCHIVE ${CMAKE_CURRENT_SOURCE_DIR}/open_jtalk-1.10.tar.gz)
+set(OPEN_JTALK_DIC_SRC ${CMAKE_CURRENT_BINARY_DIR}/open_jtalk-1.10/mecab-naist-jdic)
+set(OPEN_JTALK_DIC_OUT ${CMAKE_SOURCE_DIR}/Release/AppData/Open_JTalk)
+set(OPEN_JTALK_DIC_DEFS left-id.def right-id.def pos-id.def rewrite.def)
+set(OPEN_JTALK_DIC_OUTPUTS
+    ${OPEN_JTALK_DIC_OUT}/sys.dic
+    ${OPEN_JTALK_DIC_OUT}/matrix.bin
+    ${OPEN_JTALK_DIC_OUT}/char.bin
+    ${OPEN_JTALK_DIC_OUT}/unk.dic
+)
+foreach(def ${OPEN_JTALK_DIC_DEFS})
+    list(APPEND OPEN_JTALK_DIC_OUTPUTS ${OPEN_JTALK_DIC_OUT}/${def})
+endforeach()
+
+# dictionary compiler
+add_executable(OPEN_JTALK_DICT_INDEX src/mecab/src/mecab-dict-index.cpp)
+target_include_directories(OPEN_JTALK_DICT_INDEX PRIVATE src/mecab/src)
+target_link_libraries(OPEN_JTALK_DICT_INDEX OPEN_JTALK)
+
+# extract the dictionary source from the bundled archive
+add_custom_command(
+    OUTPUT ${OPEN_JTALK_DIC_SRC}/naist-jdic.csv
+    COMMAND ${CMAKE_COMMAND} -E tar xzf ${OPEN_JTALK_ARCHIVE} open_jtalk-1.10/mecab-naist-jdic
+    COMMAND ${CMAKE_COMMAND} -E touch ${OPEN_JTALK_DIC_SRC}/naist-jdic.csv
+    WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}
+    DEPENDS ${OPEN_JTALK_ARCHIVE}
+    COMMENT "Extracting Open JTalk dictionary source"
+)
+
+# compile the dictionary (same steps as mecab-naist-jdic/Makefile.am, UTF-8)
+set(OPEN_JTALK_DIC_COMMANDS)
+foreach(def ${OPEN_JTALK_DIC_DEFS})
+    list(APPEND OPEN_JTALK_DIC_COMMANDS
+        COMMAND ${CMAKE_COMMAND} -E copy _${def} ${def})
+endforeach()
+list(APPEND OPEN_JTALK_DIC_COMMANDS
+    COMMAND ${CMAKE_COMMAND} -E make_directory ${OPEN_JTALK_DIC_OUT}
+    COMMAND $<TARGET_FILE:OPEN_JTALK_DICT_INDEX> -d . -o ${OPEN_JTALK_DIC_OUT} -f UTF-8 -t UTF-8
+    COMMAND ${CMAKE_COMMAND} -E copy ${OPEN_JTALK_DIC_DEFS} ${OPEN_JTALK_DIC_OUT}
+)
+add_custom_command(
+    OUTPUT ${OPEN_JTALK_DIC_OUTPUTS}
+    ${OPEN_JTALK_DIC_COMMANDS}
+    WORKING_DIRECTORY ${OPEN_JTALK_DIC_SRC}
+    DEPENDS OPEN_JTALK_DICT_INDEX ${OPEN_JTALK_DIC_SRC}/naist-jdic.csv
+    COMMENT "Building Open JTalk dictionary in ${OPEN_JTALK_DIC_OUT}"
+)
+add_custom_target(OPEN_JTALK_DIC ALL DEPENDS ${OPEN_JTALK_DIC_OUTPUTS})
