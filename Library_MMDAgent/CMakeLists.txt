@@ -99,7 +99,7 @@ endif()
 if(APPLE)
     target_compile_options(MMDAGENT PRIVATE
         -Wno-deprecated-declarations
-        -std=c++17
+        -std=c++14
     )
 else()
     target_compile_options(MMDAGENT PRIVATE
