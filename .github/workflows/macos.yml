@@ -24,20 +24,7 @@ jobs:
       - name: Install dependencies
         run: |
           brew update
-          # Install dependencies except poco
-          grep -v '^poco$' requirements-mac.txt > req-mac-no-poco.txt
-          brew install $(cat req-mac-no-poco.txt) pcre2
-
-      - name: Build and install Poco 1.12.4
-        run: |
-          mkdir Library_Poco && cd Library_Poco
-          curl -L -o poco-1.12.4-all.zip https://pocoproject.org/releases/poco-1.12.4/poco-1.12.4-all.zip
-          unzip -q poco-1.12.4-all.zip 
-          cd poco-1.12.4-all
-          mkdir cmake-build && cd cmake-build
-          cmake .. -DPOCO_UNBUNDLED=ON
-          make -s -j$(sysctl -n hw.ncpu)
-          sudo make install
+          brew install $(cat requirements-mac.txt) pcre2
 
       - name: Configure CMake
         run: cmake -B build -DCMAKE_BUILD_TYPE=Release
