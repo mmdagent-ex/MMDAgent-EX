@@ -51,3 +51,7 @@ MMDAgent-EX-deps_win.zip
 *.dll
 *.lib
 
+
+# Open JTalk dictionary, generated at build time (Library_Open_JTalk/CMakeLists.txt)
+Release/AppData/Open_JTalk/*
+!Release/AppData/Open_JTalk/COPYRIGHT.txt
