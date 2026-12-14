@@ -87,5 +87,7 @@ endif()
 #)
 
 # public link libraries to be linked with this project
-#target_link_libraries(LIBPNG PUBLIC
-#)
+find_package(ZLIB REQUIRED)
+target_link_libraries(LIBPNG PUBLIC
+    ZLIB::ZLIB
+)
