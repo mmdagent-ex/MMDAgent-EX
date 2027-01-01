@@ -177,39 +177,47 @@ FaceMotion* VMD::getFaceMotion(const char *name)
 float VMD::solveInterpolationX(float x, float x1, float x2)
 {
    float t = x;
-   float v, tt;
+   float v, tt, dt;
    int i;
 
-   /* try a few iteration of Newton's method */
+   if (x <= 0.0f)
+      return 0.0f;
+   if (x >= 1.0f)
+      return 1.0f;
+
+   /* try a few iterations of Newton's method */
    for (i = 0; i < 8; i++) {
       v = ipfunc(t, x1, x2) - x;
-      if (fabsf(v) < 0.0001f)
+      if (v == 0.0f && t >= 0.0f && t <= 1.0f)
          return t;
       tt = ipfuncd(t, x1, x2);
-      if (tt < 1e-6)
+      if (tt < 1e-6f)
          break;
-      t -= v / tt;
+      dt = v / tt;
+      t -= dt;
+      if (t < 0.0f || t > 1.0f)
+         break;
+      if (fabsf(dt) < 1e-6f)
+         return t;
    }
    /* fall back to bisection method */
-   float t0 = 0.0;
-   float t1 = 1.0;
-   float t2 = x;
+   float t0 = 0.0f;
+   float t1 = 1.0f;
+   float t2 = 0.5f;
 
-   if (t2 < t0)
-      return t0;
-   if (t2 > t1)
-      return t1;
-
-   while (t0 < t1) {
-      x2 = ipfunc(t2, x1, x2);
-      if (fabsf(x2 - x) < 0.0001f)
+   for (i = 0; i < 32 && t0 < t1; i++) {
+      v = ipfunc(t2, x1, x2);
+      if (v == x || (t1 - t0) < 1e-6f)
          return t2;
-      if (x > x2) {
+      if (x > v) {
          t0 = t2;
       } else {
          t1 = t2;
       }
-      t2 = (t1 - t0) * 0.5f + t0;
+      float next = (t1 - t0) * 0.5f + t0;
+      if (next == t2)
+         break;
+      t2 = next;
    }
 
    /* in case of failure, return the nearest */

@@ -122,3 +122,8 @@ add_subdirectory(Plugin_Open_JTalk)
 add_subdirectory(Plugin_Remote)
 add_subdirectory(Plugin_RabbitMQ)
 add_subdirectory(Plugin_AnyScript)
+
+include(CTest)
+if(BUILD_TESTING)
+    add_subdirectory(tests)
+endif()
